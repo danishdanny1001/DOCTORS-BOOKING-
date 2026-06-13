@@ -1,0 +1,28 @@
+import axios from "axios";
+
+const BASE_URL = import.meta.env.VITE_BASE_URL;
+
+const getToken = async () => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const token = localStorage.getItem("appointment-token");
+      resolve(token);
+    }, 100);
+  });
+};
+
+export const publicRequest = axios.create({
+  baseURL: BASE_URL,
+});
+
+export const privateRequest = axios.create({
+  baseURL: BASE_URL,
+});
+
+privateRequest.interceptors.request.use(async (config) => {
+  const token = await getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
